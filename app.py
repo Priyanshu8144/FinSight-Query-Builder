@@ -13,6 +13,8 @@ def dashboard():
 
     conn = get_connection()
     generated_query = ""
+    query_results = []
+    column_names = []
 
     if request.method == "POST":
 
@@ -28,6 +30,14 @@ def dashboard():
             f"SELECT * FROM {table} "
             f"WHERE {column} {operator} '{value}'"
         )
+
+        try:
+            result = conn.execute(generated_query)
+            column_names = [col[0] for col in result.description]
+            query_results = result.fetchall()
+        except sqlite3.Error:
+            query_results = []
+            column_names = []
 
     customers = conn.execute(
         "SELECT COUNT(*) FROM customers"
@@ -87,7 +97,9 @@ def dashboard():
         success_txns=success_txns,
         failed_txns=failed_txns,
         avg_transaction=avg_transaction,
-        generated_query=generated_query
+        generated_query=generated_query,
+        query_results=query_results,
+        column_names=column_names
     )
 
 if __name__ == "__main__":
