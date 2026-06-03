@@ -451,7 +451,7 @@
     </style>
 </head>
 
-<body>
+<body data-generated-query="{{ generated_query }}">
 
     <nav class="app-navbar">
         <div class="container-fluid px-3 px-md-4">
@@ -816,8 +816,13 @@
             }
 
             function restoreFormFromQuery() {
-                {% if generated_query %}
-                var query = {{ generated_query|tojson }};
+
+                var query = document.body.dataset.generatedQuery;
+
+                if (!query) {
+                    return;
+                }
+
                 var match = query.match(
                     /SELECT \* FROM (\w+) WHERE (\w+) ([><=]) '((?:[^'\\]|\\.)*)'/
                 );
@@ -830,7 +835,6 @@
                 populateFilterColumns(match[2]);
                 operatorSelect.value = match[3];
                 valueInput.value = match[4];
-                {% endif %}
             }
 
             tableSelect.addEventListener("change", function () {
